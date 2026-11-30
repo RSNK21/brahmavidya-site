@@ -1,7 +1,8 @@
 /* BV Kannada engine: legacy Nudi / Baraha (ANSI) <-> Unicode Kannada.
    Rebuilt Nov 2026. Both directions work on whole syllables (aksharas):
    base consonant, ottaksharas, vowel sign, arkavattu, anusvara/visarga.
-   Legacy byte order was checked glyph by glyph against the NUDI01 font
+   Legacy byte order was checked glyph by glyph against the NUDI01 font (and, Nov 30 2026,
+   against 1,522 typed words and an independent Nudi reader: see clusterToLegacy)
    (BVNudiAkshar01) so the ASCII we write renders correctly, and the reader
    accepts every ordering seen in real Nudi, Baraha and Sanka output.
    API (unchanged): toUnicode(text, opts) / toAscii(text, opts) -> { text, unknown, clean } */
@@ -264,9 +265,10 @@ const IS_C = (ch) => ch >= 'ಕ' && ch <= 'ಹ' && FORMS.has(ch) || ch === 'ೞ'
 function ottuBytes(list) {
   return list.map((c, i) => {
     if (i === 0) return SUB[c];
-    if (c === 'ರ') return RA_SECOND;
-    const g = SUB[c];
-    return (SPACED_OTTU.has(g) ? OTTU_SPACER : '') + g;
+    if (c === 'ರ') return RA_SECOND;            // the low ra needs no room
+    // a second ottu would sit on top of the first: typists put the spacer ö before it
+    // (ಲಕ್ಷ್ಮೀ = ®QëöäÃ, ತತ್ತ್ವ = vÀvÀÛöé); checked glyph by glyph in Nudi 01 e
+    return 'ö' + SUB[c];
   }).join('');
 }
 function clusterToLegacy(c, ottus, v, repha) {
@@ -275,13 +277,21 @@ function clusterToLegacy(c, ottus, v, repha) {
   if (!ottus.some((o) => !SUB[o])) {
     if (v === 'rr') return clusterToLegacy(c, ottus, 'a', repha).replace(/ð$/, '') + 'ñ' + (repha ? 'ð' : '');
     const form = forms[V.indexOf(v)];
-    const [head, tail] = split(form, v);
-    // after an ottu the vowel sign ೃ takes its hanging form ø (È would sit under the ottu)
-    const t = ottus.length && v === 'r' ? tail.replace('È', 'ø') : tail;
-    return (ottus.length ? head + ottuBytes(ottus) + t : form) + (repha ? 'ð' : '');
+    // The order Karnataka typists stored (1,519 of 1,522 words of typed government pages agree,
+    // KLE spec section 9): the base with its vowel parts, every ottu, then ೃ / ೈ / the length
+    // mark, and the arkavattu ð last (ನಿರ್ದೇಶಕ = ¤zÉÃð±ÀPÀ, ಕಾರ್ಯ = PÁAiÀÄð).
+    const m = /[ÈÊÃ]$/.exec(form);
+    let right = m ? m[0] : '';
+    const head = m ? form.slice(0, -1) : form;
+    const ot = ottus.length ? ottuBytes(ottus) : '';
+    if (right === 'È' && ot) right = 'ø';          // ೃ under an ottu has its own shape (ಸಂಸ್ಕೃತಿ = ¸ÀA¸ÀÌøw)
+    // ಪು ಫು ವು: the u-hook reaches right, so the ottu needs the spacer ö (ಕಪ್ಪು = PÀ¥ÀÅöà)
+    const spacer = ot && v === 'u' && /^[ಪಫವ]$/.test(c) ? 'ö' : '';
+    return head + spacer + ot + right + (repha ? 'ð' : '');
   }
   return null;
 }
+const LOOSE = { '್': 'ï', 'ಾ': 'Á', 'ಿ': 'Â', 'ೀ': 'ÂÃ', 'ು': 'Ä', 'ೂ': 'Æ', 'ೃ': 'È', 'ೄ': 'ÈÈ', 'ೆ': 'É', 'ೇ': 'ÉÃ', 'ೈ': 'ÉÊ', 'ೊ': 'ÉÆ', 'ೋ': 'ÉÆÃ', 'ೌ': 'Ë', 'ೕ': 'Ã', 'ೖ': 'Ê' };
 function unicodeToLegacy(input, opts = {}) {
   const s = String(input).normalize('NFC')
     .replace(/[­​‎‏⁠﻿]/g, '')
@@ -326,6 +336,8 @@ function unicodeToLegacy(input, opts = {}) {
     if (ch === 'ಽ') { out += '„'; i++; continue; }
     if (ch >= '೦' && ch <= '೯') { out += String(ch.charCodeAt(0) - 0x0CE6); i++; continue; }
     if (ch === '‌' || ch === '‍') { i++; continue; }
+    // a vowel sign or halant with no letter of its own: write its glyph, never leave Unicode in the Nudi text
+    if (LOOSE[ch] !== undefined) { out += LOOSE[ch]; unknown.push({ char: ch, position: i }); i++; continue; }
     if (ch >= 'ಀ' && ch <= '೿') unknown.push({ char: ch, position: i });
     out += ch; i++;
   }
@@ -356,7 +368,7 @@ function continuationLength(s) { const m = CONTINUATION.exec(s); return m ? m[0]
 function hasKannada(s) { return /[ಀ-೿]/.test(s); }
 
 const api = { toUnicode, toAscii, convertKannada: (t, custom) => toUnicode(t, { custom }), convertUnicode: toAscii,
-  continuationLength, hasKannada, version: '2026.11' };
+  continuationLength, hasKannada, version: '2026.11.30' };
 if (typeof window !== 'undefined') { window.BV = window.BV || {}; window.BV.BVKannada = api; }
 if (typeof module !== 'undefined') module.exports = api;
 })();
