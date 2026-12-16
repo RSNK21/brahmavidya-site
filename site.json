@@ -63,6 +63,10 @@
     "course_application": "https://forms.gle/Bb5BunNR3nKXdV3U8",
     "artist_profile": ""
   },
+  "rasa_chat": {
+    "_note": "RaSa chatbot (floating lotus on every page). endpoint = address of the RaSa API (rasa-chat repo, api.py), e.g. https://<user>-rasa-chat.hf.space. Leave empty to hide the chat everywhere.",
+    "endpoint": ""
+  },
   "nav": [
     {
       "label": "Home",

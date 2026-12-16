@@ -239,6 +239,7 @@ def main():
 
     footer = build_footer()
     sub = site['forms']['subscribe']
+    rasa_endpoint = (site.get('rasa_chat') or {}).get('endpoint', '').strip()
     pages = []
     for dirpath, _, files in os.walk(SRC_PAGES):
         for f in sorted(files):
@@ -256,6 +257,11 @@ def main():
         canonical = site['url'] + ('/' if url == '/' else url)
         image = meta.get('image') or site['share_image']
         doc = template
+        if rasa_endpoint:
+            rasa_head = '<link rel="stylesheet" href="/assets/css/rasa-chat.css"><script src="/assets/js/rasa-chat.js" defer></script>'
+        else:  # no API yet: leave the chat out of the page entirely
+            rasa_head = ''
+            doc = re.sub(r'\n<!-- rasa-chat:.*?<!-- /rasa-chat -->', '', doc, flags=re.S)
         rep = {
             '{{lang}}': meta.get('lang', site['lang']),
             '{{title}}': esc(full_title),
@@ -270,6 +276,8 @@ def main():
             '{{layout}}': meta.get('layout', 'default'),
             '{{sub_action}}': sub['action'], '{{sub_blog}}': sub['blog_id'], '{{sub_mailto}}': sub['fallback_mailto'],
             '{{site_url}}': site['url'],
+            '{{rasa_head}}': rasa_head,
+            '{{rasa_endpoint}}': esc(rasa_endpoint),
             '{{content}}': body,
         }
         for k, v in rep.items():

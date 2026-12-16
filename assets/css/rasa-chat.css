@@ -1,0 +1,186 @@
+/* =====================================================================
+   RaSa chat: floating lotus button + chat panel (assets/js/rasa-chat.js).
+   Layout follows the sketch by Tejas H. Badala. Look: Brahmavidya's own
+   palette only (madder brown, blush header, cream footer, violet accent),
+   flat: hairlines and solid fills, no soft shadows, pills or glows.
+   Loaded only when site.json -> rasa_chat.endpoint is set.
+   ===================================================================== */
+
+#rasa-chat [hidden] { display: none !important; }
+#rasa-chat :lang(kn) { font-size: 1.06em; }
+.rc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rc-i { width: 20px; height: 20px; fill: currentColor; flex: none; }
+
+/* ---------- floating button, above Subscribe ---------- */
+.rc-fab {
+  position: fixed; z-index: 51;
+  right: clamp(14px, 3vw, 28px); bottom: calc(clamp(14px, 3vw, 28px) + 56px + 14px);
+  display: inline-flex; align-items: center; flex-direction: row-reverse;
+  height: 64px; padding: 0; cursor: pointer;
+  background: var(--card); color: var(--madder);
+  border: 1px solid var(--madder); border-radius: 6px;
+  font: inherit; font-weight: 700; font-size: 1rem;
+}
+.rc-fab .rc-lotus { width: 62px; height: 62px; padding: 7px; object-fit: contain; flex: none; }
+.rc-fab-label { max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .25s var(--ease), padding .25s var(--ease); }
+.rc-fab:hover .rc-fab-label, .rc-fab:focus-visible .rc-fab-label { max-width: 10em; padding-left: 16px; }
+.rc-fab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rc-open .rc-fab, .menu-open .rc-fab { visibility: hidden; }
+.rc-open .fab-subscribe { visibility: hidden; }
+@media (max-width: 560px) { .rc-fab { bottom: calc(clamp(14px, 3vw, 28px) + 52px + 12px); height: 58px; } .rc-fab .rc-lotus { width: 56px; height: 56px; } }
+
+/* ---------- panel ---------- */
+.rc-panel {
+  position: fixed; z-index: 60;
+  right: clamp(14px, 3vw, 28px); bottom: clamp(14px, 3vw, 28px);
+  width: min(780px, calc(100vw - 28px)); height: min(660px, calc(100dvh - 28px));
+  display: flex; gap: 4px; padding: 14px 18px 14px 4px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--madder); border-top: 6px solid var(--madder); border-radius: 6px;
+  opacity: 0; transition: opacity .18s var(--ease);
+}
+.rc-panel.is-in { opacity: 1; }
+
+.rc-credit {
+  margin: 0; flex: none; align-self: flex-end;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  font-style: italic; font-size: 1.05rem; line-height: 1.2; color: var(--bronze);
+  white-space: nowrap; padding: 6px 4px 30px;
+}
+.rc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+
+/* top row: User Guide | Your questions | RaSa */
+.rc-top { display: grid; grid-template-columns: 92px minmax(0, 1fr) 250px; align-items: end; gap: 12px; }
+.rc-guide-btn { align-self: start; padding: 2px; border: 0; background: none; cursor: pointer; }
+.rc-guide-btn img { display: block; width: 88px; height: auto; }
+.rc-guide-btn[aria-expanded="true"] { outline: 1px solid var(--madder); }
+.rc-fig { width: 250px; height: auto; margin: -6px 0 -12px; pointer-events: none; }
+
+.rc-ask { position: relative; align-self: stretch; margin-top: 18px; display: flex; background: var(--header-bg); border: 1px solid var(--menu-line); border-bottom: 2px solid var(--madder); border-radius: 6px 6px 0 0; }
+.rc-input {
+  flex: 1; min-height: 84px; max-height: 150px; resize: none;
+  border: 0; background: transparent; color: var(--ink);
+  font: inherit; font-size: 1.15rem; line-height: 1.4; padding: 16px 60px 12px 18px;
+}
+.rc-input::placeholder { color: var(--ink-2); }
+.rc-input:focus { outline: none; }
+.rc-ask:focus-within { border-bottom-color: var(--accent); }
+.rc-send, .rc-stop {
+  position: absolute; right: 10px; bottom: 10px; width: 42px; height: 42px; display: grid; place-items: center;
+  border: 0; border-radius: 4px; cursor: pointer; background: var(--madder); color: var(--on-madder);
+}
+.rc-send:hover, .rc-stop:hover { background: var(--madder-2); }
+.rc-stop { background: var(--deep); color: var(--on-deep); }
+
+.rc-guide { padding: 10px 16px; background: var(--footer-bg); border-left: 3px solid var(--madder); font-size: .92rem; color: var(--ink-2); max-height: 38%; overflow: auto; flex: none; }
+.rc-guide-h { margin: 0 0 4px; font-weight: 700; color: var(--head); }
+.rc-guide ul { margin: 0; padding-left: 1.2em; }
+.rc-guide li { margin: 3px 0; }
+
+/* the RaSa Answer box */
+.rc-ans {
+  flex: 1; min-height: 210px; display: flex; flex-direction: column;
+  border: 2px solid var(--madder); border-radius: 6px; background: var(--card);
+  padding: 10px 6px 4px 18px; position: relative; z-index: 1;
+}
+.rc-ans-head { display: flex; align-items: center; gap: 8px; padding: 0 12px 6px 0; border-bottom: 1px solid var(--menu-line); }
+.rc-ans-label { font-size: 1.1rem; font-weight: 700; color: var(--madder); margin-right: auto; }
+.rc-nav { display: inline-flex; align-items: center; gap: 2px; font-size: .88rem; color: var(--muted); }
+.rc-nav button {
+  width: 32px; height: 32px; border: 0; border-radius: 4px; cursor: pointer;
+  background: transparent; color: var(--madder); font: inherit; font-size: 1.3rem; line-height: 1;
+}
+.rc-nav button:disabled { color: var(--menu-line); cursor: default; }
+.rc-nav button:not(:disabled):hover { background: var(--madder-soft); }
+.rc-new { height: 32px; padding: 0 10px; border: 1px solid var(--madder); border-radius: 4px; background: transparent; color: var(--madder); font: inherit; font-size: .88rem; cursor: pointer; }
+.rc-new:hover { background: var(--madder); color: var(--on-madder); }
+
+.rc-ans-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 14px 6px 0; }
+.rc-asked { margin: 0 0 8px; font-size: .9rem; color: var(--muted); font-style: italic; overflow-wrap: anywhere; }
+.rc-md { font-size: 1.02rem; line-height: 1.65; overflow-wrap: anywhere; }
+.rc-md p { margin: 0 0 .7em; }
+.rc-md ul, .rc-md ol { margin: 0 0 .7em; padding-left: 1.3em; }
+.rc-md li { margin: .2em 0; }
+.rc-md .rc-h { font-weight: 700; color: var(--head); }
+.rc-md strong { color: var(--head); }
+.rc-cite { font-size: .62em; vertical-align: super; line-height: 0; margin: 0 1px; color: var(--madder); text-decoration: none; }
+.rc-cite::before { content: "["; } .rc-cite::after { content: "]"; }
+.rc-cite:hover, .rc-cite:focus-visible { text-decoration: underline; }
+.rc-caret { display: inline-block; width: .45em; height: 1em; vertical-align: -.15em; background: var(--madder); animation: rc-blink 1s steps(2) infinite; }
+@keyframes rc-blink { 50% { opacity: 0; } }
+.rc-wait { margin: 0; color: var(--muted); font-style: italic; }
+.rc-wait::after { content: "RaSa is reading the books…"; }
+.rc-err { color: var(--madder-2); font-weight: 700; }
+.rc-err a { color: var(--link); }
+
+.rc-welcome p { margin: 0 0 10px; color: var(--ink-2); }
+.rc-starters { display: grid; margin-top: 2px; border-top: 1px solid var(--menu-line); }
+.rc-chip {
+  text-align: left; font: inherit; font-size: .98rem; line-height: 1.4; color: var(--link);
+  background: none; border: 0; border-bottom: 1px solid var(--menu-line); padding: 8px 2px; cursor: pointer;
+}
+.rc-chip::before { content: "→ "; color: var(--madder); }
+.rc-chip:hover, .rc-chip:focus-visible { text-decoration: underline; }
+
+.rc-src { margin: 8px 0 2px; border-top: 1px solid var(--menu-line); padding-top: 6px; font-size: .9rem; }
+.rc-src summary { cursor: pointer; color: var(--madder); font-weight: 700; padding: 4px 0; }
+.rc-src ol { margin: 6px 0 4px; padding-left: 1.6em; }
+.rc-src li { margin: 0 0 8px; padding: 4px 6px; }
+.rc-src li::marker { color: var(--madder); font-weight: 700; }
+.rc-src li strong { display: block; color: var(--head); }
+.rc-meta { display: block; font-size: .8rem; color: var(--muted); }
+.rc-ex { display: block; margin-top: 3px; color: var(--ink-2); font-size: .86rem; line-height: 1.45; }
+.rc-src li.is-hit { background: var(--header-bg); }
+
+.rc-ans-foot { display: flex; justify-content: flex-end; padding-right: 12px; min-height: 6px; }
+.rc-copy { border: 0; background: none; cursor: pointer; font: inherit; font-size: 1rem; color: var(--link); padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* the lotus + "You want to say something about the answer ?" */
+.rc-fb { display: flex; align-items: flex-start; gap: 14px; padding-left: 4px; flex: none; }
+.rc-fb-icon { width: 54px; height: auto; flex: none; }
+.rc-fb-box { flex: 1; min-width: 0; background: var(--footer-bg); border-left: 3px solid var(--madder); }
+.rc-fb-open {
+  display: block; width: 100%; text-align: left; border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 1.1rem; line-height: 1.3; color: var(--ink); padding: 8px 12px;
+}
+.rc-fb-open:disabled { cursor: default; color: var(--ink-2); }
+.rc-fb-open:not(:disabled):hover { color: var(--madder); }
+.rc-fb-form { display: grid; gap: 8px; padding: 0 12px 12px; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+.rc-fb-text { grid-column: 1 / -1; grid-row: 1; min-height: 44px; width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--card); border: 1px solid var(--menu-line); border-radius: 4px; padding: 8px 10px; resize: vertical; }
+.rc-fb-text:focus { outline: 2px solid var(--focus); outline-offset: 0; }
+.rc-rates { display: flex; gap: 6px; grid-row: 2; grid-column: 1; }
+.rc-rate { white-space: nowrap; min-height: 36px; padding: 0 12px; font: inherit; font-size: .92rem; color: var(--madder); background: var(--card); border: 1px solid var(--madder); border-radius: 4px; cursor: pointer; }
+.rc-rate[aria-pressed="true"] { background: var(--madder); color: var(--on-madder); }
+.rc-fb-row { display: contents; }
+.rc-fb-msg { grid-row: 2; grid-column: 2; font-size: .86rem; color: var(--ink-2); }
+.rc-fb-send { grid-row: 2; grid-column: 3; min-height: 36px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--madder); color: var(--on-madder); font: inherit; font-weight: 700; cursor: pointer; }
+.rc-fb-send:hover { background: var(--madder-2); }
+.rc-fb-send:disabled { opacity: .6; }
+
+.rc-close {
+  position: absolute; top: 6px; right: 6px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 4px; background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.rc-close:hover { color: var(--on-madder); background: var(--madder); }
+
+#rasa-chat button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- phones: same pieces, stacked ---------- */
+@media (max-width: 640px) {
+  .rc-panel { inset: 0; width: 100%; height: 100dvh; border-radius: 0; border-width: 6px 0 0; padding: 10px 12px 12px 0; }
+  .rc-open body { overflow: hidden; }
+  .rc-credit { font-size: .9rem; padding-bottom: 20px; }
+  .rc-top { grid-template-columns: 72px minmax(0, 1fr) 150px; grid-template-areas: "guide . fig" "ask ask ask"; row-gap: 6px; }
+  .rc-guide-btn { grid-area: guide; } .rc-guide-btn img { width: 70px; }
+  .rc-fig { grid-area: fig; width: 150px; margin: 0 0 -4px; }
+  .rc-ask { grid-area: ask; margin-top: 0; }
+  .rc-input { min-height: 64px; font-size: 1.05rem; padding: 12px 56px 10px 14px; }
+  .rc-ans { padding-left: 12px; }
+  .rc-fb-icon { width: 44px; }
+  .rc-fb-open { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #rasa-chat *, #rasa-chat *::after { transition: none !important; animation: none !important; }
+}
+@media print { #rasa-chat { display: none !important; } }

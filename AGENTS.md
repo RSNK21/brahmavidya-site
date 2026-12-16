@@ -114,6 +114,14 @@ version to the "How it grew" list.
 * **Artist Repository:** `forms.artist_profile`. While empty, the button opens an email.
   Put a Google Form link there to switch.
 
+## RaSa chat (floating lotus)
+
+`assets/js/rasa-chat.js` + `assets/css/rasa-chat.css`, with the panel markup in
+`templates/base.html` (`<template id="rasa-chat-tpl">`), laid out after the sketch by Tejas H. Badala; images in `assets/uploads/2026/12/rasa-chat-*.webp` (figure and lotus as supplied, not redrawn). It talks to the RaSa API (repo
+indragopa/rasa-chat, `api.py`, hosted on a Hugging Face Space). Its address goes in
+`site.json` → `rasa_chat.endpoint`; while that is empty the builder leaves the chat out of
+every page. The Gemini key lives only in the Space's secrets, never here.
+
 ## The three tool pages
 
 `bv-mudrana`, `kannada-ascii-to-unicode-converter`, `bvmatanga-kannada-font` have their
