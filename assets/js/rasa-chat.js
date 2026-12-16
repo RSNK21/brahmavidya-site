@@ -18,7 +18,7 @@
   var STORE = "bv-rasa-chat-2";
   var STARTERS = [
     { text: "How does Dr. Sathyanarayana explain the 22 śrutis?", lang: "en" },
-    { text: "What does Caturdaṇḍīprakāśikā say about the vīṇā frets?", lang: "en" },
+    { text: "How should gamakas be sung in voice training?", lang: "en" },
     { text: "ಶ್ರೀವಿದ್ಯೆಯಲ್ಲಿ ಬಹಿರ್ಯಾಗ, ಅಂತರ್ಯಾಗ, ಮಹಾಯಾಗಗಳ ವ್ಯತ್ಯಾಸವೇನು?", lang: "kn" },
     { text: "Who was Dr. R. Sathyanarayana?", lang: "en" }
   ];
@@ -51,7 +51,7 @@
   function save() {
     try {
       sessionStorage.setItem(STORE, JSON.stringify(turns.slice(-20).map(function (t) {
-        return { q: t.q, a: t.a, sources: t.sources, error: t.error, fbSent: t.fbSent };
+        return { q: t.q, a: t.a, sources: t.sources, ai: t.ai, fallback: t.fallback, error: t.error, fbSent: t.fbSent };
       })));
     } catch (e) {}
   }
@@ -117,40 +117,104 @@
     if (!t) { welcome(); copyBtn.hidden = true; resetFeedback(null); return; }
 
     var html = '<p class="rc-asked"></p>';
-    if (t.a) html += '<div class="rc-md">' + md(t.a) + (t.streaming ? '<span class="rc-caret" aria-hidden="true"></span>' : "") + "</div>";
-    else if (t.streaming) html += '<p class="rc-wait" role="status"></p>';
-    if (t.error) html += '<p class="rc-err">' + esc(t.error) + ' <a href="#" class="rc-retry">Ask again</a></p>';
+    var hasPass = !!(t.sources && t.sources.length);
+    if (t.a) {
+      html += '<div class="rc-md">' + md(t.a) + (t.streaming ? '<span class="rc-caret" aria-hidden="true"></span>' : "") + "</div>";
+    } else if (hasPass) {
+      if (t.streaming && t.ai) html += '<p class="rc-wait" role="status" data-msg="' + (langOf(t.q) === "kn" ? "ಈ ಭಾಗಗಳಿಂದ ಸಾರಾಂಶ ಬರೆಯುತ್ತಿದೆ…" : "Writing a summary from these passages…") + '"></p>';
+      else if (t.fallback) html += '<p class="rc-note">' + esc(t.fallback) + "</p>";
+      else html += '<p class="rc-note">' + (langOf(t.q) === "kn" ? "ಅವರ ಬರಹಗಳಲ್ಲಿ ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಸಂಬಂಧಿಸಿದ ಭಾಗಗಳು:" : "From his writings, the passages that speak to your question:") + "</p>";
+    } else if (t.streaming) {
+      html += '<p class="rc-wait" role="status" data-msg="' + (langOf(t.q) === "kn" ? "ಪುಸ್ತಕಗಳಲ್ಲಿ ಹುಡುಕುತ್ತಿದೆ…" : "RaSa is reading the books…") + '"></p>';
+    } else if (t.fallback) {
+      html += '<p class="rc-note">' + esc(t.fallback) + "</p>";
+    }
+    if (t.error) html += '<p class="rc-err">' + esc(t.error) + (t.a || hasPass ? "" : ' <a href="#" class="rc-retry">Ask again</a>') + "</p>";
     var top = body.scrollTop;
     body.innerHTML = html;
     body.querySelector(".rc-asked").textContent = t.q;
     body.querySelector(".rc-asked").lang = langOf(t.q);
     var mdEl = body.querySelector(".rc-md");
     if (mdEl) mdEl.lang = langOf(t.a);
-    if (t.sources && t.sources.length) body.appendChild(sourcesList(t.sources));
+    if (hasPass) body.appendChild(t.a ? sourcesList(t.sources) : passageView(t.sources));
     if (keepScroll) body.scrollTop = top;
-    copyBtn.hidden = !t.a || t.streaming;
+    copyBtn.hidden = !(t.a || hasPass) || !!t.streaming;
     resetFeedback(t);
+  }
+
+  /* Passages shown as the answer itself: the best sentences, matched words marked. */
+  function marked(q, marks) {
+    var out = "", last = 0;
+    (marks || []).forEach(function (m) {
+      if (m[0] < last) return;
+      out += esc(q.slice(last, m[0])) + "<mark>" + esc(q.slice(m[0], m[1])) + "</mark>";
+      last = m[1];
+    });
+    return out + esc(q.slice(last));
+  }
+  function metaLine(s) {
+    var cat = (s.category || "").replace(/^\d+\s*/, "");
+    var bits = [cat];
+    if (s.language && cat.toLowerCase().indexOf(s.language.toLowerCase()) < 0) bits.push(s.language);
+    if (s.voice && s.voice !== "Dr R Sathyanarayana") bits.push(s.voice);
+    return bits.filter(Boolean).join(" · ");
+  }
+  function passageCard(s, numbered) {
+    var c = el("section", "rc-pass");
+    c.setAttribute("data-sn", s.n);
+    var kn = langOf(s.text) === "kn";
+    var q = el("p", "rc-pass-q");
+    q.innerHTML = marked(s.quote || s.text.slice(0, 300), s.marks);
+    q.lang = langOf(s.quote || s.text);
+    c.appendChild(q);
+    var src = el("p", "rc-pass-src");
+    if (numbered) src.appendChild(el("span", "rc-pass-n", "[" + s.n + "]"));
+    src.appendChild(el("strong", null, s.title));
+    var meta = metaLine(s);
+    if (meta) src.appendChild(el("span", "rc-meta", meta));
+    c.appendChild(src);
+    if (s.text && s.text.length > (s.quote || "").length + 40) {
+      var more = el("details", "rc-more");
+      more.appendChild(el("summary", null, kn ? "ಪೂರ್ಣ ಭಾಗ ಓದಿ" : "Read the passage"));
+      var full = el("p", "rc-ex", s.text.length >= 900 ? s.text + "…" : s.text);
+      full.lang = langOf(s.text);
+      more.appendChild(full);
+      c.appendChild(more);
+    }
+    return c;
+  }
+  var CONTENTS = /contents|index|ಪರಿವಿಡಿ|ಅನುಕ್ರಮಣಿಕೆ|विषयसूची/i;
+  function uniquePassages(list) {
+    var seen = {}, out = [], tail = [];
+    list.forEach(function (s) {
+      // letters only: copies of a text differ in digits, spacing and hyphens
+      var key = (s.quote || s.text).replace(/[^\p{L}\p{M}]/gu, "").slice(0, 60);
+      if (seen[key]) return;
+      seen[key] = 1;
+      (CONTENTS.test(s.title) ? tail : out).push(s);
+    });
+    // passages whose chosen sentences hold the question's own words come first (order kept otherwise)
+    var hit = out.filter(function (s) { return s.marks && s.marks.length; });
+    var miss = out.filter(function (s) { return !(s.marks && s.marks.length); });
+    return hit.concat(miss, tail);
+  }
+  function passageView(list) {
+    var wrap = el("div", "rc-passages");
+    var u = uniquePassages(list);
+    u.slice(0, 4).forEach(function (s) { wrap.appendChild(passageCard(s)); });
+    if (u.length > 4) {
+      var more = el("details", "rc-src");
+      more.appendChild(el("summary", null, (langOf(list[0].text) === "kn" ? "ಇನ್ನಷ್ಟು ಭಾಗಗಳು" : "More passages") + " (" + (u.length - 4) + ")"));
+      u.slice(4).forEach(function (s) { more.appendChild(passageCard(s)); });
+      wrap.appendChild(more);
+    }
+    return wrap;
   }
 
   function sourcesList(list) {
     var d = el("details", "rc-src");
     d.appendChild(el("summary", null, "Sources consulted (" + list.length + ")"));
-    var ol = el("ol");
-    list.forEach(function (s) {
-      var li = el("li");
-      li.setAttribute("data-sn", s.n);
-      li.appendChild(el("strong", null, s.title));
-      var cat = (s.category || "").replace(/^\d+\s*/, "");
-      var bits = [cat];
-      if (s.language && cat.toLowerCase().indexOf(s.language.toLowerCase()) < 0) bits.push(s.language);
-      if (s.voice && s.voice !== "Dr R Sathyanarayana") bits.push(s.voice);
-      li.appendChild(el("span", "rc-meta", bits.join(" · ")));
-      var ex = el("span", "rc-ex", s.text.length > 320 ? s.text.slice(0, 320) + "…" : s.text);
-      ex.lang = langOf(s.text);
-      li.appendChild(ex);
-      ol.appendChild(li);
-    });
-    d.appendChild(ol);
+    list.forEach(function (s) { d.appendChild(passageCard(s, true)); });
     return d;
   }
 
@@ -175,9 +239,9 @@
 
   copyBtn.addEventListener("click", function () {
     var t = turns[view];
-    if (!t || !t.a) return;
-    var txt = plain(t.a);
-    if (t.sources && t.sources.length) txt += "\n\nSources:\n" + t.sources.map(function (s) { return "[" + s.n + "] " + s.title; }).join("\n");
+    if (!t || !(t.a || (t.sources && t.sources.length))) return;
+    var txt = t.a ? plain(t.a) : passagesText(t);
+    if (t.a && t.sources && t.sources.length) txt += "\n\nSources:\n" + t.sources.map(function (s) { return "[" + s.n + "] " + s.title; }).join("\n");
     txt += "\n\n(RaSa, brahmavidya.co.in)";
     function ok() { copyBtn.textContent = "copied"; setTimeout(function () { copyBtn.textContent = "copy text"; }, 1800); }
     function fallback() {
@@ -188,6 +252,12 @@
     }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fallback); else fallback();
   });
+
+  function passagesText(t) {
+    return "Q: " + t.q + "\n\n" + uniquePassages(t.sources).slice(0, 4).map(function (s) {
+      return "\u201C" + (s.quote || s.text.slice(0, 300)) + "\u201D\n  (" + s.title + ")";
+    }).join("\n\n");
+  }
 
   prev.addEventListener("click", function () { if (view > 0) show(view - 1); });
   next.addEventListener("click", function () { if (view < turns.length - 1) show(view + 1); });
@@ -203,7 +273,7 @@
     fbText.value = ""; fbMsg.textContent = ""; fbSend.disabled = false;
     fbForm.hidden = true;
     fbOpen.setAttribute("aria-expanded", "false");
-    var ready = t && t.a && !t.streaming;
+    var ready = t && (t.a || (t.sources && t.sources.length)) && !t.streaming;
     fbOpen.disabled = !ready || !!t.fbSent;
     fbOpen.textContent = t && t.fbSent ? "Thank you. Your note has reached Brahmavidya." : "You want to say something about the answer ?";
   }
@@ -228,7 +298,7 @@
     fetch(API + "/feedback", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: t.q, answer: t.a, rating: rate, comment: fbText.value.trim(), page: location.pathname })
+      body: JSON.stringify({ question: t.q, answer: t.a || ("[passages] " + passagesText(t)), rating: rate, comment: fbText.value.trim(), page: location.pathname })
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       t.fbSent = true; save();
@@ -246,7 +316,8 @@
     if (!question || busy) return;
     var history = [];
     turns.slice(-3).forEach(function (t) {
-      if (t.a && !t.error) history.push({ role: "user", content: t.q }, { role: "assistant", content: t.a });
+      history.push({ role: "user", content: t.q });
+      if (t.a && !t.error) history.push({ role: "assistant", content: t.a });
     });
     var t = { q: question, a: "", sources: null, streaming: true };
     turns.push(t);
@@ -281,7 +352,8 @@
           lines.forEach(function (line) {
             if (!line.trim()) return;
             var m; try { m = JSON.parse(line); } catch (e) { return; }
-            if (m.type === "sources") t.sources = m.sources;
+            if (m.type === "sources") { t.sources = m.sources; t.ai = !!m.ai; }
+            else if (m.type === "fallback") { t.fallback = m.message || ""; t.ai = false; }
             else if (m.type === "delta") t.a += m.text;
             else if (m.type === "error") t.error = m.message;
           });
@@ -291,7 +363,7 @@
       }
       return pump();
     }).catch(function (err) {
-      if (err && err.name === "AbortError") { if (!t.a) t.error = "Stopped."; }
+      if (err && err.name === "AbortError") { if (!t.a && !(t.sources && t.sources.length)) t.error = "Stopped."; else t.ai = false; }
       else t.error = (err && err.message && !/fetch|network|load failed/i.test(err.message))
         ? err.message : "Could not reach RaSa. Please check your connection and try again.";
     }).then(function () {

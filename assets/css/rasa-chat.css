@@ -109,7 +109,24 @@
 .rc-caret { display: inline-block; width: .45em; height: 1em; vertical-align: -.15em; background: var(--madder); animation: rc-blink 1s steps(2) infinite; }
 @keyframes rc-blink { 50% { opacity: 0; } }
 .rc-wait { margin: 0; color: var(--muted); font-style: italic; }
-.rc-wait::after { content: "RaSa is reading the books…"; }
+.rc-wait::after { content: attr(data-msg); }
+.rc-note { margin: 0 0 10px; color: var(--ink-2); font-size: .95rem; }
+
+/* passages as the answer (no AI, or while the summary is written) */
+.rc-pass { padding: 10px 0 12px; border-bottom: 1px solid var(--menu-line); }
+.rc-pass:last-child { border-bottom: 0; }
+.rc-pass-q { margin: 0 0 6px; padding-left: 14px; border-left: 3px solid var(--madder); font-size: 1.02rem; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.rc-pass-q mark { background: var(--madder-soft); color: inherit; padding: 0 1px; }
+.rc-pass-src { margin: 0; padding-left: 17px; font-size: .88rem; }
+.rc-pass-src strong { color: var(--head); margin-right: 6px; }
+.rc-pass-n { color: var(--madder); font-weight: 700; margin-right: 6px; }
+.rc-src > .rc-pass:first-of-type { margin-top: 4px; }
+.rc-pass-src .rc-meta { display: inline; }
+.rc-more { padding-left: 17px; margin-top: 4px; }
+.rc-more summary, .rc-src .rc-more summary { cursor: pointer; color: var(--link); font-size: .86rem; font-weight: 400; padding: 0; }
+.rc-more .rc-ex { margin: 6px 0 0; }
+.rc-passages > .rc-src { border-top: 0; }
+.rc-passages > .rc-src .rc-pass { padding-left: 0; }
 .rc-err { color: var(--madder-2); font-weight: 700; }
 .rc-err a { color: var(--link); }
 
@@ -130,7 +147,7 @@
 .rc-src li strong { display: block; color: var(--head); }
 .rc-meta { display: block; font-size: .8rem; color: var(--muted); }
 .rc-ex { display: block; margin-top: 3px; color: var(--ink-2); font-size: .86rem; line-height: 1.45; }
-.rc-src li.is-hit { background: var(--header-bg); }
+.rc-src li.is-hit, .rc-pass.is-hit { background: var(--header-bg); }
 
 .rc-ans-foot { display: flex; justify-content: flex-end; padding-right: 12px; min-height: 6px; }
 .rc-copy { border: 0; background: none; cursor: pointer; font: inherit; font-size: 1rem; color: var(--link); padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px; }

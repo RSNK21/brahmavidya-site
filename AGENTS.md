@@ -120,7 +120,7 @@ version to the "How it grew" list.
 `templates/base.html` (`<template id="rasa-chat-tpl">`), laid out after the sketch by Tejas H. Badala; images in `assets/uploads/2026/12/rasa-chat-*.webp` (figure and lotus as supplied, not redrawn). It talks to the RaSa API (repo
 indragopa/rasa-chat, `api.py`, hosted on a Hugging Face Space). Its address goes in
 `site.json` → `rasa_chat.endpoint`; while that is empty the builder leaves the chat out of
-every page. The Gemini key lives only in the Space's secrets, never here.
+every page. The API answers with passages from his writings for free; when the Space has a Gemini key it also writes a short summary above them. The key lives only in the Space secrets, never here.
 
 ## The three tool pages
 
