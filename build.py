@@ -258,7 +258,7 @@ def main():
         image = meta.get('image') or site['share_image']
         doc = template
         if rasa_endpoint:
-            rasa_head = '<link rel="stylesheet" href="/assets/css/rasa-chat.css"><script src="/assets/js/rasa-chat.js" defer></script>'
+            rasa_head = '<link rel="stylesheet" href="/assets/css/rasa-chat.css?v=3"><script src="/assets/js/rasa-chat.js?v=3" defer></script>'
         else:  # no API yet: leave the chat out of the page entirely
             rasa_head = ''
             doc = re.sub(r'\n<!-- rasa-chat:.*?<!-- /rasa-chat -->', '', doc, flags=re.S)

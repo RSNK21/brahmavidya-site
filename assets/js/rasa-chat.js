@@ -27,8 +27,8 @@
   /* On the /ask-rasa/ page the panel sits in the page itself, always open,
      with no lotus button and no close button. */
   var slot = document.getElementById("rasa-chat-page");
-  var inline = !!slot;
-  if (inline) {
+  var pageMode = !!slot;
+  if (pageMode) {
     slot.textContent = "";
     slot.appendChild(root);
     root.classList.add("rc-inline");
@@ -421,7 +421,7 @@
   turns = load();
   show(turns.length - 1);
 
-  if (inline) {  // the page version: open for good, and the keyboard stays down until the reader taps the box
+  if (pageMode) {  // the page version: open for good, and the keyboard stays down until the reader taps the box
     panel.hidden = false;
     panel.classList.add("is-in");
     return;
