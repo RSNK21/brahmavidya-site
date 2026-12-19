@@ -59,6 +59,14 @@
   --shadow-2: 0 2px 6px rgba(60,40,10,.10), 0 8px 24px rgba(60,40,10,.08);
   --shadow-3: 0 4px 10px rgba(30,30,30,.16), 0 14px 34px rgba(30,30,30,.16);
 
+  /* liquid glass (header, menus, buttons): tinted from the blush and cream above */
+  --glass-1: rgba(255, 250, 243, .72); --glass-2: rgba(250, 237, 224, .52);
+  --glass-bar: rgba(250, 237, 224, .66);
+  --glass-edge: rgba(255, 255, 255, .7);
+  --glass-hi: rgba(255, 255, 255, .9); --glass-lo: rgba(119, 86, 34, .14);
+  --glass-drop: rgba(60, 40, 10, .22);
+  --glass-lens: rgba(96, 91, 229, .12);
+
   --r-s: 8px; --r-m: 14px; --r-l: 22px; --r-pill: 999px;
   --wrap: 1180px;
   --read: 72ch;
@@ -83,6 +91,12 @@
     --flush-bg: #f0cf95; --flush-fg: #241706;
     --menu-bg: #241d14; --menu-line: #3a2f22;
     --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 4px 16px rgba(0,0,0,.45); --shadow-3: 0 10px 30px rgba(0,0,0,.55);
+    --glass-1: rgba(46, 36, 24, .72); --glass-2: rgba(30, 24, 17, .58);
+    --glass-bar: rgba(34, 26, 17, .7);
+    --glass-edge: rgba(255, 236, 205, .16);
+    --glass-hi: rgba(255, 240, 214, .18); --glass-lo: rgba(0, 0, 0, .35);
+    --glass-drop: rgba(0, 0, 0, .5);
+    --glass-lens: rgba(168, 165, 255, .16);
     color-scheme: dark;
   }
 }
@@ -99,6 +113,12 @@
     --flush-bg: #f0cf95; --flush-fg: #241706;
     --menu-bg: #241d14; --menu-line: #3a2f22;
     --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 4px 16px rgba(0,0,0,.45); --shadow-3: 0 10px 30px rgba(0,0,0,.55);
+    --glass-1: rgba(46, 36, 24, .72); --glass-2: rgba(30, 24, 17, .58);
+    --glass-bar: rgba(34, 26, 17, .7);
+    --glass-edge: rgba(255, 236, 205, .16);
+    --glass-hi: rgba(255, 240, 214, .18); --glass-lo: rgba(0, 0, 0, .35);
+    --glass-drop: rgba(0, 0, 0, .5);
+    --glass-lens: rgba(168, 165, 255, .16);
     color-scheme: dark;
 }
 
@@ -513,3 +533,117 @@ a.card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); border-
 /* the new theme spreads from the button (View Transitions); old browsers just fade colours */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .theme-fade, .theme-fade * { transition: background-color .35s var(--ease), color .35s var(--ease), border-color .35s var(--ease) !important; }
+
+
+/* =====================================================================
+   Liquid glass (Dec 2026), after rsnandakumar.in: frosted, see-through
+   surfaces with a bright top edge, a soft lower edge and real depth.
+   Colours stay Brahmavidya's own (tokens --glass-* at the top, set for
+   light and both dark modes). The whole look lives in this one block.
+   ===================================================================== */
+.glass, .sub, .theme-btn, .menu-btn { -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8); }
+
+/* header: a sheet of blush glass. The frost sits on a layer behind the header, so the
+   dropdowns (inside the header) can frost the page below it too. */
+.site-header { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -1px 0 var(--glass-edge); }
+.site-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--glass-bar); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); }
+.site-header.is-scrolled { border-bottom-color: transparent; box-shadow: inset 0 -1px 0 var(--glass-edge), 0 10px 30px -14px var(--glass-drop); }
+
+/* desktop menu: the items sit in a glass capsule; the current one wears a gliding lens */
+@media (min-width: 1081px) {
+  .nav-list {
+    padding: 5px; border-radius: var(--r-pill);
+    background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -1.5px 2px var(--glass-lo), 0 6px 20px -8px var(--glass-drop);
+  }
+  .nav-ind {
+    top: 5px; bottom: auto; height: 40px; border-radius: var(--r-pill); z-index: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.55), var(--glass-lens));
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -1px 2px var(--glass-lo), 0 2px 8px -2px var(--glass-drop);
+  }
+  :root[data-theme="dark"] .nav-ind { background: linear-gradient(180deg, rgba(255,240,214,.12), var(--glass-lens)); }
+  .nav-link { border-radius: var(--r-pill); padding: 0 14px; }
+  .has-sub > .nav-link { padding-right: 2px; }
+}
+
+/* dropdown menus: frosted cream glass */
+.sub {
+  background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
+  border: 1px solid var(--glass-edge); border-radius: 22px;
+  box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -2px 3px var(--glass-lo), 0 18px 50px -6px var(--glass-drop);
+}
+.sub a { border-radius: 14px; }
+.sub a:hover, .sub a:focus-visible {
+  background: linear-gradient(180deg, rgba(255,255,255,.5), var(--glass-lens));
+  color: var(--accent); box-shadow: inset 0 1px 1px var(--glass-hi), inset 0 0 0 1px var(--glass-edge);
+}
+.sub a[aria-current="page"]:hover { color: var(--accent); }
+
+/* round glass buttons in the header */
+.theme-btn, .menu-btn {
+  background: linear-gradient(180deg, var(--glass-1), var(--glass-2)) !important;
+  border: 1px solid var(--glass-edge) !important; border-radius: var(--r-pill);
+  box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -1.5px 2px var(--glass-lo), 0 4px 14px -4px var(--glass-drop);
+}
+.theme-btn:hover, .menu-btn:hover { box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -1.5px 2px var(--glass-lo), 0 8px 20px -6px var(--glass-drop); }
+
+/* phones and tablets: the menu is a floating glass sheet */
+@media (max-width: 1080px) {
+  .site-header { background: var(--header-bg); } /* the fixed sheet must not sit inside a frosted layer */
+  .site-header::before { display: none; }
+  .site-nav {
+    inset: 92px var(--gut) auto var(--gut); max-height: calc(100dvh - 110px); padding: 10px 18px 18px;
+    border-radius: 24px; border: 1px solid var(--glass-edge);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--header-bg) 88%, transparent), color-mix(in srgb, var(--header-bg) 76%, transparent));
+    -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -2px 3px var(--glass-lo), 0 24px 60px -10px var(--glass-drop);
+    transform: translateY(-8px) scale(.98); transform-origin: top right;
+    transition: opacity .22s var(--ease), transform .3s var(--ease), visibility 0s .3s;
+  }
+  .menu-open .site-nav { transform: none; }
+  .nav-item { border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent); }
+  .sub { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .menu-btn { width: 48px; height: 48px; flex: none; }
+  .theme-btn { flex: none; }
+}
+@media (max-width: 560px) { .header-in { gap: 10px; } .theme-btn { margin-left: 0; } }
+
+/* buttons: the same glass gloss on Brahmavidya's brown */
+.btn-filled { box-shadow: inset 0 1.5px 1px rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 4px 14px -4px var(--glass-drop); }
+.btn-filled:hover { box-shadow: inset 0 1.5px 1px rgba(255,255,255,.35), inset 0 -2px 3px rgba(0,0,0,.18), 0 10px 24px -8px var(--glass-drop); }
+.btn-tonal, .btn-outline {
+  background: linear-gradient(180deg, var(--glass-1), var(--glass-2));
+  -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8);
+  box-shadow: inset 0 0 0 1px var(--glass-edge), inset 0 1.5px 1px var(--glass-hi), inset 0 -1.5px 2px var(--glass-lo);
+}
+
+/* Subscribe: slate glass */
+.fab-subscribe {
+  background: color-mix(in srgb, var(--fab-bg) 80%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.18); border-radius: var(--r-pill);
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.28), inset 0 -2px 3px rgba(0,0,0,.25), 0 14px 34px -8px rgba(30,30,30,.4);
+}
+
+/* cards and the subscribe dialog: a bright glass rim */
+.card { border-color: var(--glass-edge); box-shadow: inset 0 1.5px 1px var(--glass-hi), 0 0 0 1px var(--line), 0 8px 24px -14px var(--glass-drop); border: 0; }
+.card:hover { box-shadow: inset 0 1.5px 1px var(--glass-hi), 0 0 0 1px var(--line), 0 18px 40px -16px var(--glass-drop); }
+.sub-card {
+  background: linear-gradient(180deg, var(--glass-1), var(--glass-2)), var(--card);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -2px 3px var(--glass-lo), 0 24px 60px -10px var(--glass-drop);
+}
+
+/* fall back to solid surfaces where glass would hurt reading */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header { background: var(--header-bg); }
+  .sub, .site-nav, .nav-list, .theme-btn, .menu-btn { background: var(--menu-bg) !important; }
+  .fab-subscribe { background: var(--fab-bg); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header { background: var(--header-bg); }
+  .sub, .site-nav, .nav-list, .theme-btn, .menu-btn, .btn-tonal, .btn-outline { background: var(--menu-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .fab-subscribe { background: var(--fab-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

@@ -66,6 +66,11 @@ GitHub Actions builds, checks and publishes on every push to `main`
    switch can override it (`<html data-theme="dark|light">`, saved in localStorage
    `bv-theme`). A new colour must be a token set in `:root` and in BOTH dark blocks
    (the `prefers-color-scheme` one and `:root[data-theme="dark"]`).
+   **Liquid glass** (Dec 2026, after rsnandakumar.in): the header, menus, dropdowns, the phone
+   menu sheet, header buttons, Subscribe, cards and buttons are frosted glass. It all lives in
+   the last block of `site.css` ("Liquid glass") with `--glass-*` tokens; keep new surfaces in
+   that style. The header's frost is on `.site-header::before`, never on the header itself, or
+   the dropdowns could not frost the page below.
 6. **Indic text:** mark it with `lang="sa"`, `lang="hi"` or `lang="kn"`. Never put
    `letter-spacing` or `text-transform` on it.
 7. **Images:** put new ones in `assets/uploads/<year>/<month>/` with plain ASCII
