@@ -636,14 +636,23 @@ a.card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); border-
   box-shadow: inset 0 1.5px 1px var(--glass-hi), inset 0 -2px 3px var(--glass-lo), 0 24px 60px -10px var(--glass-drop);
 }
 
-/* fall back to solid surfaces where glass would hurt reading */
+/* No frost available, or the visitor has turned transparency off (Windows and macOS
+   settings): keep the same shapes, edges and highlights, with solid Brahmavidya colours. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header { background: var(--header-bg); }
-  .sub, .site-nav, .nav-list, .theme-btn, .menu-btn { background: var(--menu-bg) !important; }
+  .site-header::before { background: var(--header-bg); }
+  .nav-list, .theme-btn, .menu-btn, .site-nav { background: var(--header-bg) !important; }
+  .sub { background: var(--ivory); }
   .fab-subscribe { background: var(--fab-bg); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .site-header { background: var(--header-bg); }
-  .sub, .site-nav, .nav-list, .theme-btn, .menu-btn, .btn-tonal, .btn-outline { background: var(--menu-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .site-header::before { background: var(--header-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav-list, .theme-btn, .menu-btn, .site-nav { background: var(--header-bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .sub { background: var(--ivory); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav-ind { background: var(--madder-soft); }
+  .btn-tonal { background: var(--madder-soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn-outline { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .fab-subscribe { background: var(--fab-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+/* buttons on the hero photo keep their white words */
+.hero .btn-outline { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), inset 0 1.5px 1px rgba(255,255,255,.35); }
+@media (prefers-reduced-transparency: reduce) { .hero .btn-outline { background: rgba(30,22,12,.55); } }
