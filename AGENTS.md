@@ -114,13 +114,15 @@ version to the "How it grew" list.
 * **Artist Repository:** `forms.artist_profile`. While empty, the button opens an email.
   Put a Google Form link there to switch.
 
-## RaSa chat (floating lotus)
+## RaSa chat (the /ask-rasa/ page and the floating lotus)
 
 `assets/js/rasa-chat.js` + `assets/css/rasa-chat.css`, with the panel markup in
 `templates/base.html` (`<template id="rasa-chat-tpl">`), laid out after the sketch by Tejas H. Badala; images in `assets/uploads/2026/12/rasa-chat-*.webp` (figure and lotus as supplied, not redrawn). It talks to the RaSa API (repo
-indragopa/rasa-chat, `api.py`, hosted on a Hugging Face Space). Its address goes in
+RSNK21/rasa-chat, `api.py`, hosted on the Hugging Face Space mukthakeshi/rasa-chatbot).
+`pages/ask-rasa.html` holds `<div id="rasa-chat-page">`: there the script puts the panel into the
+page, always open, without the lotus or close buttons. Its address goes in
 `site.json` → `rasa_chat.endpoint`; while that is empty the builder leaves the chat out of
-every page. The API answers with passages from his writings for free; when the Space has a Gemini key it also writes a short summary above them. The key lives only in the Space secrets, never here.
+every page. The API answers with passages from his writings for free; when the Space has an OpenRouter key it also writes a short summary above them, within a daily budget set in the Space. The key lives only in the Space secrets, never here.
 
 ## The three tool pages
 

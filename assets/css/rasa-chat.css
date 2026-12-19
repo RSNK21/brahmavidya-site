@@ -197,6 +197,18 @@
   .rc-fb-open { font-size: 1rem; }
 }
 
+/* ---------- the /ask-rasa/ page: the same panel, built into the page ---------- */
+.rc-inline .rc-fab, .rc-inline .rc-close { display: none !important; }
+.rc-inline .rc-panel {
+  position: relative; z-index: auto; inset: auto;
+  width: 100%; max-width: 980px; margin-inline: auto;
+  height: min(780px, calc(100dvh - 120px)); min-height: 520px;
+  opacity: 1; transition: none;
+}
+@media (max-width: 640px) {
+  .rc-inline .rc-panel { height: calc(100dvh - 90px); min-height: 480px; border-width: 6px 1px 1px; border-radius: 6px; padding: 10px 10px 12px 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #rasa-chat *, #rasa-chat *::after { transition: none !important; animation: none !important; }
 }

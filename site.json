@@ -64,8 +64,8 @@
     "artist_profile": ""
   },
   "rasa_chat": {
-    "_note": "RaSa chatbot (floating lotus on every page). endpoint = address of the RaSa API (rasa-chat repo, api.py), e.g. https://<user>-rasa-chat.hf.space. Leave empty to hide the chat everywhere.",
-    "endpoint": ""
+    "_note": "RaSa chatbot: the /ask-rasa/ page and the floating lotus on every other page. endpoint = address of the RaSa API (RSNK21/rasa-chat, api.py, Hugging Face Space). Leave empty to hide the chat everywhere.",
+    "endpoint": "https://mukthakeshi-rasa-chatbot.hf.space"
   },
   "nav": [
     {
@@ -131,6 +131,10 @@
         {
           "label": "All digital tools",
           "href": "/digital-tools/"
+        },
+        {
+          "label": "Ask RaSa",
+          "href": "/ask-rasa/"
         },
         {
           "label": "EyM Sanskrit OCR",
@@ -217,6 +221,10 @@
           {
             "label": "Digital tools",
             "href": "/digital-tools/"
+          },
+          {
+            "label": "Ask RaSa",
+            "href": "/ask-rasa/"
           },
           {
             "label": "BV Mudrana",

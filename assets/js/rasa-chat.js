@@ -1,5 +1,6 @@
 /* =====================================================================
-   RaSa chat: the floating lotus button and the chat panel on every page.
+   RaSa chat: the floating lotus button and the chat panel on every page,
+   and the same panel built into the /ask-rasa/ page (#rasa-chat-page).
    Layout: the sketch by Tejas H. Badala (markup in templates/base.html,
    <template id="rasa-chat-tpl">). One answer is shown at a time in the
    "RaSa Answer" box; earlier answers of the same conversation sit behind
@@ -22,6 +23,16 @@
     { text: "ಶ್ರೀವಿದ್ಯೆಯಲ್ಲಿ ಬಹಿರ್ಯಾಗ, ಅಂತರ್ಯಾಗ, ಮಹಾಯಾಗಗಳ ವ್ಯತ್ಯಾಸವೇನು?", lang: "kn" },
     { text: "Who was Dr. R. Sathyanarayana?", lang: "en" }
   ];
+
+  /* On the /ask-rasa/ page the panel sits in the page itself, always open,
+     with no lotus button and no close button. */
+  var slot = document.getElementById("rasa-chat-page");
+  var inline = !!slot;
+  if (inline) {
+    slot.textContent = "";
+    slot.appendChild(root);
+    root.classList.add("rc-inline");
+  }
 
   root.appendChild(tpl.content.cloneNode(true));
   root.hidden = false;
@@ -407,11 +418,16 @@
     setTimeout(function () { if (!panel.classList.contains("is-in")) panel.hidden = true; }, 220);
     fab.focus({ preventScroll: true });
   }
+  turns = load();
+  show(turns.length - 1);
+
+  if (inline) {  // the page version: open for good, and the keyboard stays down until the reader taps the box
+    panel.hidden = false;
+    panel.classList.add("is-in");
+    return;
+  }
   fab.addEventListener("click", function () { panel.hidden ? openPanel() : closePanel(); });
   $(".rc-close").addEventListener("click", closePanel);
   panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closePanel(); } });
-
-  turns = load();
-  show(turns.length - 1);
   if (/[?&]ask-rasa\b/.test(location.search) || location.hash === "#ask-rasa") openPanel();
 })();
